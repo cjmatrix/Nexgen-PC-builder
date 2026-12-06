@@ -10,15 +10,18 @@ import { HTTP_STATUS } from "../constants/httpStatus.js";
 import { MESSAGES } from "../constants/responseMessages.js";
 import { getInrToUsdRate } from "./currencyService.js";
 
+const paypalMode = process.env.PAYPAL_MODE?.toLowerCase();
+const paypalEnvironment =
+  paypalMode === "live" || paypalMode === "production"
+    ? Environment.Production
+    : Environment.Sandbox;
+
 const client = new Client({
   clientCredentialsAuthCredentials: {
     oAuthClientId: process.env.PAYPAL_CLIENT_ID,
     oAuthClientSecret: process.env.PAYPAL_CLIENT_SECRET,
   },
-  environment:
-    process.env.NODE_ENV === "production"
-      ? Environment.Production
-      : Environment.Sandbox,
+  environment: paypalEnvironment,
   logLevel: LogLevel.INFO,
 });
 
