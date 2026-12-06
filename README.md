@@ -91,7 +91,7 @@ graph TD
     API <--> Gemini[Google Generative AI - Recs]
     WorkerAI <--> Gemini
     API <--> OAuth[Google OAuth 2.0]
-    WorkerEmail <--> Nodemailer[SMTP / Nodemailer]
+    WorkerEmail <--> Brevo[Brevo Transactional Email API]
 ```
 
 ## 4. Key Components
@@ -109,7 +109,7 @@ graph TD
 
 ### 4.3. Background Processing
 The architecture relies on asynchronous processing for heavy tasks to avoid blocking the main Event Loop:
-- **Email Worker:** Listens to queues in Redis and handles dispatching order confirmations, password resets, and promotional emails via Nodemailer.
+- **Email Worker:** Listens to queues in Redis and handles dispatching order confirmations, password resets, and promotional emails via Brevo's HTTP API.
 - **AI Worker:** Interfaces with the Google Generative AI API to compute and generate compatibility recommendations and custom build suggestions based on complex datasets.
 
 ### 4.4. Third-Party Integrations
