@@ -109,7 +109,7 @@ const StatsCard = ({
         <p className="text-gray-500 text-[clamp(0.65rem,0.9vw,0.78rem)] font-semibold uppercase tracking-wider truncate mb-0.5">
           {title}
         </p>
-        <h3 className="text-[clamp(1.05rem,1.7vw,1.5rem)] font-bold text-gray-800 wrap-break-word leading-tight">
+        <h3 className="text-[clamp(1.05rem,1.4vw,1.4rem)] font-bold text-gray-800 whitespace-nowrap leading-tight">
           {isCurrency ? formatINR(value) : value}
         </h3>
         {(subtitle || trendPct !== undefined) && (
@@ -1018,7 +1018,7 @@ const SalesReport = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4 mb-6 md:mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
         <StatsCard
           title="Net Revenue"
           value={stats.netRevenue}

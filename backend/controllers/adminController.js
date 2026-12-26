@@ -418,9 +418,9 @@ const computeSalesMetrics = (
     }
 
     const orderIsCancelled = status === "Cancelled" || !hasNonCancelledItem;
+    cancelledAmountPaise += orderCancelledPaise;
     if (orderIsCancelled) {
       cancelledOrdersCount += 1;
-      cancelledAmountPaise += orderCancelledPaise;
     }
 
     const orderShippingEffective =
