@@ -1,0 +1,12 @@
+Sandbox URL
+https://sandbox.paypal.com
+
+Email
+sb-lb4bh48489928@personal.example.com
+
+Change email
+Password
+6L;jb=tH
+
+
+Change password
