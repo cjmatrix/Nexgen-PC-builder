@@ -1,23 +1,18 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 
 import api from "../../api/axios";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export const login = createAsyncThunk(
   "auth/login",
   async (userData, thunkAPI) => {
     try {
-  
       const response = await api.post("/auth/login", userData);
-     
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Unable to sign in. Please check your credentials and try again.")
+      );
     }
   }
 );
@@ -29,13 +24,9 @@ export const register = createAsyncThunk(
       const response = await api.post("/auth/register", user);
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Registration failed. Please try again.")
+      );
     }
   }
 );
@@ -47,13 +38,9 @@ export const verifyOTP = createAsyncThunk(
       const response = await api.post("/auth/verify-otp", data);
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "OTP verification failed. Please try again.")
+      );
     }
   }
 );
@@ -65,28 +52,20 @@ export const resendOTP = createAsyncThunk(
       const response = await api.post("/auth/resend-otp", { email });
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to resend OTP. Please try again.")
+      );
     }
   }
 );
 
 export const logout = createAsyncThunk("auth/logout", async (_, thunkAPI) => {
   try {
-  
     await api.post("/auth/logout");
-     
   } catch (error) {
-    const message =
-      (error.response && error.response.data && error.response.data.message) ||
-      error.message ||
-      error.toString();
-    return thunkAPI.rejectWithValue(message);
+    return thunkAPI.rejectWithValue(
+      getErrorMessage(error, "Failed to log out. Please try again.")
+    );
   }
 });
 
@@ -97,13 +76,9 @@ export const fetchUserProfile = createAsyncThunk(
       const response = await api.get("/auth/profile");
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to load your profile.")
+      );
     }
   }
 );

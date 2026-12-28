@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import api from "../../../../../api/axios";
+import { getErrorMessage } from "../../../../../utils/getErrorMessage";
 import AddAddressModal from "./components/AddAddressModal";
 import ChangePasswordModal from "./components/ChangePasswordModal";
 import CustomModal from "../../../../../components/CustomModal";
@@ -200,7 +201,10 @@ const ProfileSetting = () => {
       setModal({
         isOpen: true,
         title: "Update Failed",
-        message: error.response?.data?.message || "Failed to update profile",
+        message: getErrorMessage(
+          error,
+          "Failed to update your profile. Please try again.",
+        ),
         type: "error",
       });
     },
@@ -229,7 +233,7 @@ const ProfileSetting = () => {
       setModal({
         isOpen: true,
         title: "Verification Failed",
-        message: error.response?.data?.message || "Invalid OTP",
+        message: getErrorMessage(error, "Invalid or expired OTP."),
         type: "error",
       });
     },
@@ -250,7 +254,7 @@ const ProfileSetting = () => {
       setModal({
         isOpen: true,
         title: "Error",
-        message: err.message,
+        message: getErrorMessage(err, "Failed to resend OTP. Please try again."),
         type: "error",
       }),
   });
@@ -289,7 +293,10 @@ const ProfileSetting = () => {
       setModal({
         isOpen: true,
         title: "Error",
-        message: error.response?.data?.message || "Failed to delete address",
+        message: getErrorMessage(
+          error,
+          "Failed to delete address. Please try again.",
+        ),
         type: "error",
       });
     },

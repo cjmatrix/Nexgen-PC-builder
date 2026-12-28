@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "../../api/axios";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export const generatePCBuild = createAsyncThunk(
   "ai/generatePCBuild",
@@ -10,7 +11,9 @@ export const generatePCBuild = createAsyncThunk(
       // localStorage.setItem("aiBuild", JSON.stringify(response.data.product));
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data);
+      return rejectWithValue(
+        getErrorMessage(error, "Failed to generate AI PC build. Please try again."),
+      );
     }
   },
 );

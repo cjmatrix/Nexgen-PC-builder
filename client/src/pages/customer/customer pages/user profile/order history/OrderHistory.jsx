@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import api from "../../../../../api/axios";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "../../../../../utils/getErrorMessage";
 import UserOrderDetails from "./components/UserOrderDetails";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -65,6 +67,9 @@ const OrderHistory = () => {
       setIsDetailsOpen(true);
     } catch (error) {
       console.error("Failed to fetch order details", error);
+      toast.error(
+        getErrorMessage(error, "Unable to load order details. Please try again.")
+      );
     } finally {
       setDetailsLoadingId(null);
     }

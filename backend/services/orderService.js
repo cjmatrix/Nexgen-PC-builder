@@ -164,8 +164,9 @@ export const createOrder = async (userId, user, orderData) => {
       );
 
       if (!updatedComponent) {
+        const comp = await Component.findById(compId).select("name").session(session);
         throw new AppError(
-          MESSAGES.ORDER.STOCK_INSUFFICIENT(compId),
+          MESSAGES.ORDER.STOCK_INSUFFICIENT(comp?.name || "one of the selected components"),
           HTTP_STATUS.BAD_REQUEST,
         );
       }

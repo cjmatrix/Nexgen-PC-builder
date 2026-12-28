@@ -24,7 +24,7 @@ import api from "../../../../api/axios";
 
 const ProductManagement = () => {
   const dispatch = useDispatch();
-  const { items, pagination, loading } = useSelector((state) => state.products);
+  const { items, pagination, loading, error } = useSelector((state) => state.products);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -138,6 +138,11 @@ const ProductManagement = () => {
       </div>
 
       {/* Table */}
+      {error && (
+        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
       <div className="bg-white rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">

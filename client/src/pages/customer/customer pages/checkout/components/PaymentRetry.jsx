@@ -3,15 +3,19 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import api from "../../../../../api/axios";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "../../../../../utils/getErrorMessage";
 import { AlertCircle } from "lucide-react";
 import PaymentSuccessFull from "./PaymentSuccessFull";
 import CustomModal from "../../../../../components/CustomModal";
+import PayPalSandboxInfo from "./PayPalSandboxInfo";
 
 const PaymentRetry = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState(null);
   const [paypalClientId, setPaypalClientId] = useState("");
+  const [paypalMode, setPaypalMode] = useState("sandbox");
   const [loading, setLoading] = useState(true);
   const [success, setSuccess] = useState(false);
 
@@ -56,12 +60,16 @@ const PaymentRetry = () => {
           api.get(`/orders/${orderId}`),
         ]);
         setPaypalClientId(configRes.data.clientId);
+        if (configRes.data.mode) setPaypalMode(configRes.data.mode);
         setOrder(orderRes.data);
       } catch (error) {
         showModal({
           type: "error",
           title: "Error",
-          message: "Error fetching order details",
+          message: getErrorMessage(
+            error,
+            "Unable to load order details. Please try again.",
+          ),
         });
       } finally {
         setLoading(false);
@@ -87,7 +95,10 @@ const PaymentRetry = () => {
       showModal({
         type: "error",
         title: "Payment Failed",
-        message: "Payment Failed again. Please try again.",
+        message: getErrorMessage(
+          err,
+          "Payment verification failed. Please try again.",
+        ),
       });
     }
   };
@@ -101,6 +112,7 @@ const PaymentRetry = () => {
         if (data.rate) setExchangeRate(data.rate);
       } catch (error) {
         console.error("Failed to load currency config");
+        toast.warn("Live exchange rate unavailable. Using default conversion rate.");
       }
     };
     fetchConfig();
@@ -131,6 +143,7 @@ const PaymentRetry = () => {
           </span>
         </div>
 
+        {paypalMode !== "live" && <PayPalSandboxInfo />}
         {paypalClientId && (
           <PayPalScriptProvider
             options={{ "client-id": paypalClientId, currency: "USD" }}

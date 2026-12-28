@@ -6,6 +6,7 @@ import {
   PayPalButtons,
   usePayPalScriptReducer,
 } from "@paypal/react-paypal-js";
+import PayPalSandboxInfo from "./PayPalSandboxInfo";
 
 const PayPalButtonWrapper = ({ createPaypalOrder, onApprove, onError }) => {
   const [{ isPending }] = usePayPalScriptReducer();
@@ -40,6 +41,7 @@ const OrderSummary = ({
   isProcessing,
   handlePlaceOrder,
   paypalClientId,
+  paypalMode,
   createPaypalOrder,
   onApprove,
   paypalValidationFailedRef,
@@ -280,6 +282,7 @@ const OrderSummary = ({
               </button>
             ) : (
               <div className="w-full relative z-0">
+                {paypalMode !== "live" && <PayPalSandboxInfo />}
                 {paypalClientId && (
                   <PayPalScriptProvider
                     options={{ "client-id": paypalClientId, currency: "USD" }}

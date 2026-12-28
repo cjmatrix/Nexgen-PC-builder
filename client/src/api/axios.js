@@ -23,24 +23,20 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const reqUrl = originalRequest?.url || "";
 
     if (
-      originalRequest.url.includes("/auth/login") ||
-      originalRequest.url.includes("/auth/logout") ||
-      originalRequest.url.includes("/auth/refresh") ||
-      originalRequest.url.includes("/auth/admin/refresh")
+      reqUrl.includes("/auth/login") ||
+      reqUrl.includes("/auth/logout") ||
+      reqUrl.includes("/auth/refresh") ||
+      reqUrl.includes("/auth/admin/refresh")
     ) {
-      return Promise.reject(error);
-    }
-
-    if (error.response?.status === 404) {
-      window.location.href = "/404";
       return Promise.reject(error);
     }
 
     if (error.response?.status === 429) {
       if (!window.location.pathname.includes("/too-many-requests")) {
-         window.location.href = "/too-many-requests";
+        window.location.href = "/too-many-requests";
       }
       return Promise.reject(error);
     }

@@ -20,9 +20,9 @@ export const MESSAGES = {
     ACCOUNT_SUSPENDED:
       "Your account has been suspended or banned. Please contact support.",
     NO_TOKEN: "No token",
-    INVALID_REFRESH_TOKEN: "Invalid refresh token (Reuse detected)",
-    INVALID_TOKEN: "Invalid token",
-    PASSWORD_UPDATED: "Password updated success",
+    INVALID_REFRESH_TOKEN: "Your session has expired. Please sign in again.",
+    INVALID_TOKEN: "Invalid or expired link. Please try again.",
+    PASSWORD_UPDATED: "Password updated successfully",
     INVALID_CURRENT_PASSWORD: "Invalid current password",
     PASSWORD_CHANGED: "Password changed successfully",
     EMAIL_SENT: "Email sent",
@@ -33,7 +33,7 @@ export const MESSAGES = {
     INSIGHTS_FAILURE: "Failed to generate insights",
   },
   CART: {
-    OUT_OF_STOCK: "Out Of Stock !!",
+    OUT_OF_STOCK: "This item is currently out of stock.",
     ITEM_ADDED: "Item added to cart",
     PRODUCT_UNAVAILABLE: (name) => `Product ${name} unavailable`,
     STOCK_LIMIT_EXCEEDED: (needed, name, stock) =>
@@ -73,8 +73,8 @@ export const MESSAGES = {
   },
   ORDER: {
     CART_EMPTY: "Cart is empty",
-    STOCK_INSUFFICIENT: (id) =>
-      `Stock insufficient for component ID: ${id}. Found while processing.`,
+    STOCK_INSUFFICIENT: (name) =>
+      `Insufficient stock for ${name}. Please update your cart and try again.`,
     WALLET_BALANCE_LOW: "Insufficient wallet balance",
     NOT_FOUND: "Order not found",
     UNAUTHORIZED: "Unauthorized access to this order",
@@ -97,7 +97,7 @@ export const MESSAGES = {
     VERIFICATION_FAILED: "Payment verification failed or Status not Completed",
     ALREADY_PAID: "Already paid",
     AMOUNT_MISMATCH: (paid, expected) =>
-      `Payment verification failed: Amount mismatch. Paid: ${paid}, Expected: ${expected}`,
+      `Payment verification failed because the paid amount (${Number(paid).toFixed(2)}) does not match the expected amount (${Number(expected).toFixed(2)}).`,
   },
   PRODUCT: {
     UNMATCHED_CATEGORY: "Unmatched category",

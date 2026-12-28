@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../../../api/axios";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import { fetchCart } from "../../../../store/slices/cartSlice";
 import AddAddressModal from "../user profile/profile/components/AddAddressModal";
 import PaymentSuccessFull from "./components/PaymentSuccessFull";
@@ -26,6 +28,7 @@ const Checkout = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [paypalClientId, setPaypalClientId] = useState("");
+  const [paypalMode, setPaypalMode] = useState("sandbox");
   const [walletBalance, setWalletBalance] = useState(0);
   const isSubmittingRef = useRef(false);
   const paypalValidationFailed = useRef(false);
@@ -41,6 +44,9 @@ const Checkout = () => {
         setWalletBalance(res?.data?.data.balance / 100);
       } catch (error) {
         console.error("Failed to fetch wallet balance", error);
+        toast.error(
+          getErrorMessage(error, "Unable to load your wallet balance."),
+        );
       }
     };
     fetchWallet();
@@ -53,6 +59,7 @@ const Checkout = () => {
         if (data.rate) setExchangeRate(data.rate);
       } catch (error) {
         console.error("Failed to load currency config");
+        toast.warn("Live exchange rate unavailable. Using default conversion rate.");
       }
     };
     fetchConfig();
@@ -96,8 +103,12 @@ const Checkout = () => {
       try {
         const { data } = await api.get("/payment/paypal/config");
         setPaypalClientId(data.clientId);
+        if (data.mode) setPaypalMode(data.mode);
       } catch (error) {
         console.error("Failed to load PayPal config", error);
+        toast.error(
+          getErrorMessage(error, "PayPal checkout is temporarily unavailable."),
+        );
       }
     };
     getPaypalConfig();
@@ -124,7 +135,10 @@ const Checkout = () => {
       showModal({
         type: "error",
         title: "Order Failed",
-        message: error.response?.data?.message || "Failed to place order",
+        message: getErrorMessage(
+          error,
+          "Failed to place your order. Please try again.",
+        ),
       });
       setIsProcessing(false);
       isSubmittingRef.current = false;
@@ -141,7 +155,10 @@ const Checkout = () => {
         isOpen: true,
         type: "error",
         title: "Checkout Failed",
-        message: error.response?.data?.message || "Something went wrong",
+        message: getErrorMessage(
+          error,
+          "Unable to validate your cart. Please try again.",
+        ),
       });
       return;
     }
@@ -254,7 +271,10 @@ const Checkout = () => {
       isSubmittingRef.current = false;
       setIsProcessing(false);
 
-      const msg = err.response?.data?.message || "Payment processing failed";
+      const msg = getErrorMessage(
+        err,
+        "Payment processing failed. Please try again.",
+      );
 
       showModal({
         type: "error",
@@ -278,7 +298,10 @@ const Checkout = () => {
         isOpen: true,
         type: "error",
         title: "Checkout Failed",
-        message: error.response?.data?.message || "Something went wrong",
+        message: getErrorMessage(
+          error,
+          "Unable to start PayPal checkout. Please try again.",
+        ),
       });
       throw error;
     }
@@ -411,6 +434,7 @@ const Checkout = () => {
             isProcessing={isProcessing}
             handlePlaceOrder={handlePlaceOrder}
             paypalClientId={paypalClientId}
+            paypalMode={paypalMode}
             createPaypalOrder={createPaypalOrder}
             onApprove={onApprove}
             paypalValidationFailedRef={paypalValidationFailed}

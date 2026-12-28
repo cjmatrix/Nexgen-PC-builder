@@ -13,6 +13,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../../../api/axios";
 import CustomModal from "../../../../components/CustomModal";
 import { showCustomToast } from "../../../../utils/toastUtils";
+import { toast } from "react-toastify";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import AIBuildLoader from "./components/AIBuildLoader";
 import RobotMascot from "./components/RobotMascot";
 import gsap from "gsap";
@@ -105,7 +107,14 @@ const AIPCAssistant = () => {
         const data = await dispatch(generatePCBuild(prompt)).unwrap();
         dispatch(setShowPromptBar(false));
         showCustomToast(data?.message);
-      } catch (err) {}
+      } catch (err) {
+        const msg = getErrorMessage(
+          err,
+          "Failed to generate AI PC build. Please try again.",
+        );
+        dispatch(setError(msg));
+        toast.error(msg);
+      }
     }
   };
 

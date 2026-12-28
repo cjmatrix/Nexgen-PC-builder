@@ -17,7 +17,7 @@ const UserManagement = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { users, pagination, search } = useSelector((state) => state.users);
+  const { users, pagination, search, isError, message } = useSelector((state) => state.users);
 
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
@@ -83,6 +83,12 @@ const UserManagement = () => {
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold text-gray-800">User Management</h1>
       </div>
+
+      {isError && message && (
+        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          {message}
+        </div>
+      )}
 
       <div className="bg-white p-4 rounded-xl shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">

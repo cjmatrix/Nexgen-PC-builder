@@ -4,6 +4,7 @@ import CustomModal from "../../../../components/CustomModal";
 import ImageCropperModal from "../../../../components/ImageCropperModal";
 import { CATEGORY_SPECS } from "../../../../config/componentFields";
 import api from "../../../../api/axios";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import {
   Link,
   useNavigate,
@@ -73,8 +74,11 @@ const ComponentForm = () => {
       console.error(e);
       setModal({
         isOpen: true,
-        title: "Error",
-        message: "Something went wrong uploading the image",
+        title: "Image Upload Failed",
+        message: getErrorMessage(
+          e,
+          "Could not upload the image. Please check the file and try again.",
+        ),
         type: "error",
       });
     }
@@ -129,7 +133,10 @@ const ComponentForm = () => {
           setModal({
             isOpen: true,
             title: "Error",
-            message: "Failed to fetch component details",
+            message: getErrorMessage(
+              err,
+              "Failed to load component details. Please try again.",
+            ),
             type: "error",
             onConfirm: () => navigate("/admin/components"),
           });
@@ -172,7 +179,10 @@ const ComponentForm = () => {
       setModal({
         isOpen: true,
         title: "Error",
-        message: `Error ${isEditMode ? "updating" : "creating"} component`,
+        message: getErrorMessage(
+          error,
+          `Error ${isEditMode ? "updating" : "creating"} component. Please try again.`,
+        ),
         type: "error",
       });
     }

@@ -768,9 +768,11 @@ const getSalesReport = async (req, res) => {
       comparison,
     });
   } catch (error) {
-    res
-      .status(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-      .json({ success: false, message: error.message });
+    console.error("Sales report error:", error);
+    res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: "Failed to generate sales report. Please try again.",
+    });
   }
 };
 

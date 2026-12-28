@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../api/axios";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export const fetchAdminProducts = createAsyncThunk(
   "products/fetchAdmin",
@@ -13,7 +14,7 @@ export const fetchAdminProducts = createAsyncThunk(
       });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Fetch failed");
+      return rejectWithValue(getErrorMessage(error, "Failed to load products. Please try again."));
     }
   }
 );
@@ -30,7 +31,7 @@ export const fetchPublicProducts = createAsyncThunk(
       });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Fetch failed");
+      return rejectWithValue(getErrorMessage(error, "Failed to load products. Please try again."));
     }
   }
 );
@@ -42,7 +43,7 @@ export const createProduct = createAsyncThunk(
       const response = await api.post("/admin/products", productData);
       return response.data.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Create failed");
+      return rejectWithValue(getErrorMessage(error, "Failed to create product. Please try again."));
     }
   }
 );
@@ -54,7 +55,7 @@ export const updateProduct = createAsyncThunk(
       const response = await api.put(`/admin/products/${id}`, data);
       return response.data.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Update failed");
+      return rejectWithValue(getErrorMessage(error, "Failed to update product. Please try again."));
     }
   }
 );
@@ -67,7 +68,7 @@ export const deleteProduct = createAsyncThunk(
      
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Delete failed");
+      return rejectWithValue(getErrorMessage(error, "Failed to update product status. Please try again."));
     }
   }
 );
@@ -79,7 +80,7 @@ export const fetchProductById = createAsyncThunk(
       const response = await api.get(`/admin/products/${id}`);
       return response.data.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message);
+      return rejectWithValue(getErrorMessage(error, "Failed to load product details."));
     }
   }
 );
@@ -91,8 +92,7 @@ export const fetchPublicProductById = createAsyncThunk(
       const response = await api.get(`/products/${id}`);
       return response.data.data;
     } catch (error) {
-     
-      return rejectWithValue(error.response?.data?.message);
+      return rejectWithValue(getErrorMessage(error, "Failed to load product details."));
     }
   }
 );
@@ -115,12 +115,15 @@ const productSlice = createSlice({
     builder
       .addCase(fetchAdminProducts.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchPublicProducts.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchAdminProducts.fulfilled, (state, action) => {
         state.loading = false;
+        state.error = null;
         state.items = action.payload.products;
         state.pagination = {
           total: action.payload.total,
@@ -128,8 +131,13 @@ const productSlice = createSlice({
           page: action.payload.currentPage,
         };
       })
+      .addCase(fetchAdminProducts.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       .addCase(fetchPublicProducts.fulfilled, (state, action) => {
         state.loading = false;
+        state.error = null;
         state.items = action.payload.products;
         state.pagination = {
           total: action.payload.total,
@@ -141,17 +149,39 @@ const productSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
+      .addCase(createProduct.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(updateProduct.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       .addCase(fetchProductById.fulfilled, (state, action) => {
         state.currentProduct = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchProductById.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
       .addCase(fetchPublicProductById.fulfilled, (state, action) => {
         state.currentProduct = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchPublicProductById.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
       .addCase(deleteProduct.fulfilled, (state, action) => {
         const index = state.items.findIndex(
           (p) => p._id === action.payload.data._id
         );
         if (index !== -1) state.items[index] = action.payload.data;
+      })
+      .addCase(deleteProduct.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

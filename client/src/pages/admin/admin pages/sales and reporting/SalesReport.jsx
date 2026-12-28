@@ -19,6 +19,7 @@ import {
   Pie,
 } from "recharts";
 import api from "../../../../api/axios";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import {
   FaIndianRupeeSign,
   FaFilePdf,
@@ -208,6 +209,7 @@ const SalesReport = () => {
     data,
     isLoading: loading,
     isError,
+    error: reportError,
   } = useQuery({
     queryKey: ["salesReport", { ...dateRange, interval }],
     queryFn: fetchSalesReport,
@@ -224,10 +226,18 @@ const SalesReport = () => {
     });
 
     eventSource.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === "NEW_ORDER" || message.type === "STATUS_UPDATE") {
-        queryClient.invalidateQueries({ queryKey: ["salesReport"] });
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === "NEW_ORDER" || message.type === "STATUS_UPDATE") {
+          queryClient.invalidateQueries({ queryKey: ["salesReport"] });
+        }
+      } catch (err) {
+        console.error("Failed to parse live sales update:", err);
       }
+    };
+
+    eventSource.onerror = () => {
+      console.warn("Live sales update stream disconnected.");
     };
 
     return () => {
@@ -908,8 +918,11 @@ const SalesReport = () => {
 
   if (isError || !data)
     return (
-      <div className="text-gray-500 text-center mt-20">
-        Failed to load sales data.
+      <div className="text-red-600 bg-red-50 border border-red-200 rounded-xl p-6 text-center mt-20 max-w-lg mx-auto">
+        {getErrorMessage(
+          reportError,
+          "Failed to load sales report. Please try refreshing the page.",
+        )}
       </div>
     );
 

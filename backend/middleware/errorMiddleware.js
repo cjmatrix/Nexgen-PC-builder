@@ -1,41 +1,47 @@
 const errorMiddleware = (err, req, res, next) => {
-  err.statusCode = err.statusCode || 500;
-  err.message = err.message || "Internal Server Error";
+  let statusCode = err.statusCode || 500;
+  let message = err.message || "Internal Server Error";
 
   // Mongoose Bad ObjectId
   if (err.name === "CastError") {
-    const message = `Resource not found. Invalid: ${err.path}`;
-    err = new Error(message);
-    err.statusCode = 404;
+    message = "The requested item was not found.";
+    statusCode = 404;
   }
 
   // Mongoose Duplicate Key
   if (err.code === 11000) {
-    const message = `Duplicate ${Object.keys(err.keyValue)} entered`;
-    err = new Error(message);
-    err.statusCode = 400;
+    const field = Object.keys(err.keyValue || {})[0];
+    const readableField = field
+      ? field.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase()
+      : "value";
+    message = `This ${readableField} is already in use. Please try a different one.`;
+    statusCode = 400;
   }
 
   // Mongoose Validation Error
   if (err.name === "ValidationError") {
-    const message = Object.values(err.errors).map((val) => val.message);
-    err = new Error(message);
-    err.statusCode = 400;
+    message = Object.values(err.errors)
+      .map((val) => val.message)
+      .join(". ");
+    statusCode = 400;
   }
 
- 
- 
   if (process.env.NODE_ENV === "development") {
-    res.status(err.statusCode).json({
+    res.status(statusCode).json({
       success: false,
       error: err,
-      message: err.message,
+      message,
       stack: err.stack,
     });
   } else {
-    res.status(err.statusCode).json({
+    // Hide raw internal/DB error details on unexpected 500 errors in production
+    const safeMessage =
+      statusCode >= 500 && !err.isOperational
+        ? "Something went wrong on the server. Please try again later."
+        : message;
+    res.status(statusCode).json({
       success: false,
-      message: err.message,
+      message: safeMessage,
     });
   }
 };

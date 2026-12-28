@@ -14,6 +14,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import api from "../../../../api/axios";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
@@ -458,8 +459,11 @@ const PCBuilder = () => {
       setModalState({
         isOpen: true,
         type: "error",
-        title: "Oops...",
-        message: error || "Failed to add to cart",
+        title: "Could Not Add to Cart",
+        message: getErrorMessage(
+          error,
+          "Failed to add your build to the cart. Please try again.",
+        ),
         confirmText: "OK",
       });
     }

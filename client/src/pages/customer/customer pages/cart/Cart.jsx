@@ -8,6 +8,7 @@ import CustomModal from "../../../../components/CustomModal";
 import api from "../../../../api/axios";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import {
   fetchCart,
   removeFromCart,
@@ -103,6 +104,9 @@ const Cart = () => {
       await dispatch(removeCoupon()).unwrap();
     } catch (error) {
       console.error("Failed to remove coupon", error);
+      toast.error(
+        getErrorMessage(error, "Failed to remove coupon. Please try again."),
+      );
     }
   };
 
@@ -141,9 +145,10 @@ const Cart = () => {
       .unwrap()
       .then()
       .catch((error) => {
-      
         setOptiCart(previousCart);
-        toast.error("Failed To Remove From Cart")
+        toast.error(
+          getErrorMessage(error, "Failed to remove item from cart. Please try again."),
+        );
       });
   };
 
@@ -156,7 +161,10 @@ const Cart = () => {
         isOpen: true,
         type: "error",
         title: "Checkout Failed",
-        message: error.response?.data?.message || "Something went wrong",
+        message: getErrorMessage(
+          error,
+          "Unable to proceed to checkout. Please review your cart and try again.",
+        ),
       });
       return;
     }

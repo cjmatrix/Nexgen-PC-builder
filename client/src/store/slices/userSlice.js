@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 
 import api from "../../api/axios";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export const getUsers = createAsyncThunk(
   "users/getAll",
@@ -9,16 +10,11 @@ export const getUsers = createAsyncThunk(
       const response = await api.get(
         `/admin/users?page=${page}&limit=${limit}&search=${search}&status=${status}&sort=${sort}`
       );
-     
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to load users. Please try again.")
+      );
     }
   }
 );
@@ -28,37 +24,25 @@ export const blockUser = createAsyncThunk(
   async (id, thunkAPI) => {
     try {
       const response = await api.patch(`/admin/users/${id}/block`);
-
-     
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to update user status. Please try again.")
+      );
     }
   }
 );
 
 export const updateUser = createAsyncThunk(
   "users.updateUser",
-  async ({ id, updateObj }) => {
+  async ({ id, updateObj }, thunkAPI) => {
     try {
       const response = await api.put(`/admin/users/${id}/update`, updateObj);
-     
-
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to update user. Please try again.")
+      );
     }
   }
 );

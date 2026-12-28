@@ -15,6 +15,7 @@ import {
   fetchProductById,
 } from "../../../../store/slices/productSlice";
 import { useLocation } from "react-router-dom";
+import { getErrorMessage } from "../../../../utils/getErrorMessage";
 import {
   Cpu,
   HardDrive,
@@ -122,8 +123,11 @@ const AddProductForm = () => {
       console.error(e);
       setModal({
         isOpen: true,
-        title: "Error",
-        message: "Something went wrong uploading the image",
+        title: "Image Upload Failed",
+        message: getErrorMessage(
+          e,
+          "Could not upload the image. Please check the file and try again.",
+        ),
         type: "error",
       });
     }
@@ -154,7 +158,10 @@ const AddProductForm = () => {
           setModal({
             isOpen: true,
             title: "Error",
-            message: "Failed to fetch product details",
+            message: getErrorMessage(
+              err,
+              "Failed to load product details. Please try again.",
+            ),
             type: "error",
             onConfirm: () => navigate("/admin/products"),
           });

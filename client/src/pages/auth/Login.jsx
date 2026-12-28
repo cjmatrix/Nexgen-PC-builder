@@ -63,7 +63,11 @@ const Login = () => {
   }, [user, isError, isSuccess, message, navigate, dispatch, location]);
 
   const onSubmit = async (data) => {
-    const res = await dispatch(login(data)).unwrap();
+    try {
+      await dispatch(login(data)).unwrap();
+    } catch {
+      // Error modal is shown via the isError useEffect above.
+    }
   };
 
   if (isLoading) {

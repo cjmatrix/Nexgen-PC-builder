@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../api/axios";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export const adminLogin = createAsyncThunk(
   "admin/login",
@@ -8,13 +9,9 @@ export const adminLogin = createAsyncThunk(
       const response = await api.post("/auth/admin/login", userData);
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Unable to sign in. Please check your credentials and try again."),
+      );
     }
   },
 );
@@ -25,13 +22,9 @@ export const adminLogout = createAsyncThunk(
     try {
       await api.post("/auth/admin/logout");
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to log out. Please try again."),
+      );
     }
   },
 );
@@ -43,13 +36,9 @@ export const fetchAdminProfile = createAsyncThunk(
       const response = await api.get("/auth/admin/profile");
       return response.data;
     } catch (error) {
-      const message =
-        (error.response &&
-          error.response.data &&
-          error.response.data.message) ||
-        error.message ||
-        error.toString();
-      return thunkAPI.rejectWithValue(message);
+      return thunkAPI.rejectWithValue(
+        getErrorMessage(error, "Failed to load admin profile."),
+      );
     }
   },
 );

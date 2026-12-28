@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../api/axios";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export const fetchAdminComponents = createAsyncThunk(
   "components/fetchAdmin",
@@ -14,7 +15,7 @@ export const fetchAdminComponents = createAsyncThunk(
       return response.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch components"
+        getErrorMessage(error, "Failed to load components. Please try again.")
       );
     }
   }
@@ -28,7 +29,7 @@ export const fetchComponentById = createAsyncThunk(
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch component"
+        getErrorMessage(error, "Failed to load component details.")
       );
     }
   }
@@ -42,7 +43,7 @@ export const createComponent = createAsyncThunk(
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to create component"
+        getErrorMessage(error, "Failed to create component. Please try again.")
       );
     }
   }
@@ -56,7 +57,7 @@ export const updateComponent = createAsyncThunk(
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to update component"
+        getErrorMessage(error, "Failed to update component. Please try again.")
       );
     }
   }
@@ -69,7 +70,9 @@ export const deleteComponent = createAsyncThunk(
       const response = await api.patch(`/admin/components/${id}/delete`);
       return response.data.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Delete failed");
+      return rejectWithValue(
+        getErrorMessage(error, "Failed to update component status. Please try again.")
+      );
     }
   }
 );
@@ -155,6 +158,10 @@ const componentSlice = createSlice({
         if (index !== -1) {
           state.items[index] = action.payload;
         }
+      })
+      .addCase(deleteComponent.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

@@ -28,7 +28,10 @@ const client = new Client({
 const ordersController = new OrdersController(client);
 
 const getPaypalConfig = () => {
-  return { clientId: process.env.PAYPAL_CLIENT_ID };
+  return {
+    clientId: process.env.PAYPAL_CLIENT_ID,
+    mode: paypalEnvironment === Environment.Production ? "live" : "sandbox",
+  };
 };
 
 const getCurrencyConfig = async () => {

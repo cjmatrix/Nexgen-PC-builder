@@ -39,7 +39,7 @@ const ComponentList = () => {
   const { category: paramCategory } = useParams();
   const dispatch = useDispatch();
 
-  const { items, pagination, loading } = useSelector(
+  const { items, pagination, loading, error } = useSelector(
     (state) => state.components,
   );
 
@@ -198,6 +198,12 @@ const ComponentList = () => {
           </div>
         </div>
       </div>
+
+      {error && (
+        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
 
       <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
